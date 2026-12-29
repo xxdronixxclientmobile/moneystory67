@@ -143,7 +143,40 @@
         <label id="lblPaypalLink">8. PayPal link (optional)</label>
         <input type="text" id="postPaypalLink" placeholder="https://paypal.me/yourname">
       </div>
+      <!-- Escondido por padrão; aperte P para abrir/editar -->
+      <div class="field hide" id="grpOwnerKey">
+        <label for="postOwnerKey">9. Protection Key (optional, 8 digits - press P)</label>
+        <input type="password" id="postOwnerKey" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="12345678">
+        <div class="field-hint">
+          <span>Deixe vazio para não usar key</span>
+          <span id="ownerKeyCounter">0 / 8</span>
+        </div>
+      </div>
       <button class="btn btn-primary" type="submit" style="width:100%;" id="btnPublishPost">Publish</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalOwnerKeyGuard">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Key de Proteção (8 dígitos)</h3>
+      <button class="icon-btn" data-close="modalOwnerKeyGuard">X</button>
+    </div>
+    <div class="notice-box">
+      Este item tem proteção de 8 dígitos. Digite a key de quem postou para modificar/apagar.
+      Tempo restante: <strong id="keyGuardTimer">8</strong>s. Se não colocar, o painel fecha e abre a opção de <strong>Comprar</strong>.
+    </div>
+    <form id="formOwnerKeyGuard">
+      <div class="field">
+        <label for="ownerKeyGuardInput">Key de 8 números</label>
+        <input type="password" id="ownerKeyGuardInput" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="00000000" required>
+        <div class="field-error hide" id="ownerKeyGuardError"></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="submit" class="btn btn-primary" style="flex:1;">Validar Key</button>
+        <button type="button" class="btn btn-ghost" id="btnGuardBuyNow">Comprar</button>
+      </div>
     </form>
   </div>
 </div>
