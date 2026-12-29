@@ -73,6 +73,7 @@
 
   function toast(msg) {
     const el = $("toast");
+    if (!el) return;
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(toast._t);
@@ -147,8 +148,17 @@
   let lastProtectedPostId = null;
   let customSecretKey = localStorage.getItem("xx_secret_key") || "";
 
-  function openModal(id) { $(id).classList.add("open"); $(id).classList.remove("hide"); }
-  function closeModal(id) { $(id).classList.remove("open"); }
+  function openModal(id) {
+    const el = $(id);
+    if (!el) return;
+    el.classList.add("open");
+    el.classList.remove("hide");
+  }
+  function closeModal(id) {
+    const el = $(id);
+    if (!el) return;
+    el.classList.remove("open");
+  }
   document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => closeModal(b.dataset.close)));
 
   function readFile(file, cb) {
@@ -214,6 +224,17 @@
     }).join("");
   }
 
+  function buildOrderMail(o) {
+    const subject = `${o.productTitle} - XxdronixX Client Mobile`;
+    const body = [
+      `${o.productTitle} (${o.price})`,
+      `${T.method}: ${o.method}`,
+      `${T.seller}: ${ADM_MAIL}`,
+      `${o.productLink}`
+    ].join("\n");
+    return { subject, body };
+  }
+
   function renderOrders(data) {
     ordersCache = data || {};
     const keys = Object.keys(ordersCache).reverse().filter((k) => {
@@ -233,6 +254,9 @@
       const o = ordersCache[id];
       const confirmed = o.status === "confirmado";
       const realSeller = o.sellerEmailReal || o.sellerEmail || ADM_MAIL;
+      const { subject, body } = buildOrderMail(o);
+      const mailto = `mailto:${encodeURIComponent(o.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(o.email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       return `
         <div class="order-item">
           <div class="row"><strong>${esc(o.productTitle)} (${esc(o.price)})</strong><span class="status-pill ${confirmed ? "st-confirmado" : "st-pendente"}">${confirmed ? esc(T.confirmed) : esc(T.pending)}</span></div>
@@ -241,22 +265,62 @@
           <div class="order-code">${esc(o.coupon)}</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn btn-primary btn-sm" onclick="window.__confirmOrder('${esc(id)}')">${esc(T.confirmPay)}</button>
+            <a class="btn btn-ghost btn-sm" href="${gmailUrl}" target="_blank" rel="noopener">${esc(T.openGmail)}</a>
+            <a class="btn btn-ghost btn-sm" href="${mailto}">${esc(T.emailApp)}</a>
+            <button class="btn btn-ghost btn-sm" onclick="window.__copyOrderMail('${esc(id)}')">${esc(T.copyMsg)}</button>
             <button class="btn btn-danger btn-sm" onclick="window.__delOrder('${esc(id)}')">${esc(T.del)}</button>
           </div>
         </div>`;
     }).join("");
   }
 
+  let firebaseSyncedOnce = false;
+
   if (db) {
     db.ref(".info/connected").on("value", (snap) => {
       const online = Boolean(snap.val());
       $("connDot").classList.toggle("dot-warn", !online);
-      $("connStatus").textContent = online ? T.online : T.reconnecting;
+      if (online) {
+        firebaseSyncedOnce = true;
+        $("connStatus").textContent = T.online;
+      } else {
+        $("connStatus").textContent = firebaseSyncedOnce ? T.reconnecting : T.offline;
+      }
+    }, () => {
+      $("connDot").classList.add("dot-warn");
+      $("connStatus").textContent = T.offline;
     });
-    db.ref("posts").on("value", (s) => renderPosts(s.val() || {}), (err) => toast(err.message));
-    db.ref("orders").on("value", (s) => renderOrders(s.val() || {}));
-    db.ref("settings/logo").on("value", (s) => setLogo(s.val() || ""));
+
+    db.ref("posts").on("value", (s) => {
+      firebaseSyncedOnce = true;
+      renderPosts(s.val() || {});
+    }, (err) => {
+      toast(err.message);
+      renderPosts(localDB.getPosts());
+    });
+
+    db.ref("orders").on("value", (s) => {
+      renderOrders(s.val() || {});
+    }, () => {
+      renderOrders(localDB.getOrders());
+    });
+
+    db.ref("settings/logo").on("value", (s) => {
+      setLogo(s.val() || "");
+    });
+
+    setTimeout(() => {
+      if (!firebaseSyncedOnce) {
+        $("connDot").classList.add("dot-warn");
+        $("connStatus").textContent = T.offline;
+        postsCache = localDB.getPosts();
+        ordersCache = localDB.getOrders();
+        setLogo(localDB.getLogo());
+        applyUI();
+      }
+    }, 2500);
   } else {
+    $("connDot").classList.add("dot-warn");
     $("connStatus").textContent = T.offline;
     setLogo(localDB.getLogo());
     postsCache = localDB.getPosts();
@@ -449,4 +513,114 @@
 
   window.__confirmOrder = (id) => {
     const o = ordersCache[id]; if (!o) return;
-    const real = normMail(o.sellerEmailReal || o.sellerEmail)
+    const real = normMail(o.sellerEmailReal || o.sellerEmail);
+    if (!isAdmin && (!activeEmail || real !== activeEmail)) return toast(T.noPerm);
+    if (db) db.ref("orders/" + id + "/status").set("confirmado").then(() => toast(T.confirmed));
+    else { const all = localDB.getOrders(); if (all[id]) all[id].status = "confirmado"; localDB.setOrders(all); renderOrders(all); toast(T.confirmed); }
+  };
+
+  window.__copyOrderMail = (id) => {
+    const o = ordersCache[id]; if (!o) return;
+    const { subject, body } = buildOrderMail(o);
+    copyText(`${subject}\n\n${body}`, "Email");
+  };
+
+  window.__delOrder = (id) => {
+    const o = ordersCache[id]; if (!o) return;
+    const real = normMail(o.sellerEmailReal || o.sellerEmail);
+    if (!isAdmin && (!activeEmail || real !== activeEmail)) return toast(T.noPerm);
+    if (db) db.ref("orders/" + id).remove();
+    else { const all = localDB.getOrders(); delete all[id]; localDB.setOrders(all); renderOrders(all); }
+  };
+
+  function getMethodLimit(method) {
+    if (method === "Gift Card") return GIFTCARD_CODE_LEN;
+    if (method === "PayPal") return PAYPAL_ID_LEN;
+    return PIX_CODE_LEN;
+  }
+
+  function showCouponError(msg) { const el = $("couponError"); el.textContent = msg; el.classList.remove("hide"); }
+  function clearCouponError() { const el = $("couponError"); el.textContent = ""; el.classList.add("hide"); }
+  function updateCouponCounter() { $("couponCounter").textContent = `${$("buyerCoupon").value.length} / ${getMethodLimit(chosenMethod)}`; }
+
+  function selectPaymentMethod(method) {
+    chosenMethod = method;
+    $("chosenMethodLabel").textContent = method;
+    $("paypalActionRow").classList.add("hide");
+    $("buyerCoupon").value = "";
+    clearCouponError();
+    if (method === "PayPal") {
+      const pp = activeBuyPost && activeBuyPost.paypalLink ? activeBuyPost.paypalLink : "";
+      if (pp && /^https?:\/\//i.test(pp)) { $("btnOpenPaypal").href = pp; $("paypalActionRow").classList.remove("hide"); }
+      $("paymentInstructionsBox").textContent = T.paypalInfo;
+      $("couponLabel").textContent = T.paypalLabel;
+      $("couponHintText").textContent = T.upperHint(PAYPAL_ID_LEN);
+    } else if (method === "Gift Card") {
+      $("paymentInstructionsBox").textContent = T.giftInfo;
+      $("couponLabel").textContent = T.giftLabel;
+      $("couponHintText").textContent = T.upperHint(GIFTCARD_CODE_LEN);
+    } else {
+      const key = activeBuyPost && activeBuyPost.pixKey ? ` (${activeBuyPost.pixKey})` : "";
+      $("paymentInstructionsBox").textContent = `${T.pixInfo}${key}`;
+      $("couponLabel").textContent = T.pixLabel;
+      $("couponHintText").textContent = T.alnumHint(PIX_CODE_LEN);
+    }
+    updateCouponCounter();
+    $("buyStep1").classList.add("hide");
+    $("buyStep2").classList.remove("hide");
+  }
+
+  window.__buy = (id) => {
+    const p = postsCache[id]; if (!p) return;
+    if (isOwner(p)) return toast(T.cantBuyOwn);
+    activeBuyPost = { id, ...p };
+    $("buyProductInfo").textContent = `${p.title} — ${p.price} (${T.seller}: ${ADM_MAIL})`;
+    const enabled = Array.isArray(p.paymentMethods) && p.paymentMethods.length ? p.paymentMethods : ["Pix", "PayPal", "Gift Card"];
+    const container = $("buyPayMethods");
+    container.innerHTML = enabled.map((m) => {
+      const sub = m === "PayPal" ? T.paypalSub : m === "Gift Card" ? T.giftSub : T.pixSub;
+      return `<button class="pay-option" type="button" data-method="${esc(m)}"><div><strong>${esc(m)}</strong><span>${esc(sub)}</span></div></button>`;
+    }).join("");
+    container.querySelectorAll(".pay-option").forEach((btn) => btn.addEventListener("click", () => selectPaymentMethod(btn.dataset.method)));
+    $("buyStep1").classList.remove("hide");
+    $("buyStep2").classList.add("hide");
+    $("buyStep2").reset();
+    clearCouponError();
+    if (activeEmail) $("buyerEmail").value = activeEmail;
+    openModal("modalBuy");
+  };
+
+  $("buyerCoupon").addEventListener("input", (e) => {
+    clearCouponError();
+    const limit = getMethodLimit(chosenMethod);
+    const clean = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, limit);
+    if (e.target.value !== clean) e.target.value = clean;
+    updateCouponCounter();
+  });
+
+  $("btnBackStep1").addEventListener("click", () => { $("buyStep2").classList.add("hide"); $("buyStep1").classList.remove("hide"); });
+
+  $("buyStep2").addEventListener("submit", (e) => {
+    e.preventDefault(); if (!activeBuyPost) return;
+    clearCouponError();
+    const email = normMail($("buyerEmail").value);
+    if (!email || !email.includes("@")) return toast(T.buyerEmail);
+    const coupon = $("buyerCoupon").value.trim().toUpperCase();
+    const expectedLen = getMethodLimit(chosenMethod);
+    if (!/^[A-Z0-9]+$/.test(coupon)) return showCouponError(T.errAlnum(chosenMethod));
+    if (coupon.length < expectedLen) return showCouponError(T.errMin(chosenMethod, expectedLen, coupon.length));
+    if (coupon.length > expectedLen) return showCouponError(T.errMax(chosenMethod, expectedLen));
+
+    const order = {
+      productId: activeBuyPost.id, productTitle: activeBuyPost.title, productLink: activeBuyPost.link,
+      price: activeBuyPost.price,
+      sellerEmail: ADM_MAIL,
+      sellerEmailReal: normMail(activeBuyPost.sellerEmailReal || activeBuyPost.sellerEmail) || ADM_MAIL,
+      method: chosenMethod, email, coupon, status: "pendente", createdAt: Date.now()
+    };
+    const oid = "ord_" + Date.now();
+    if (db) db.ref("orders/" + oid).set(order).then(() => toast(T.orderSent)).catch((err) => toast(err.message));
+    else { const all = localDB.getOrders(); all[oid] = order; localDB.setOrders(all); renderOrders(all); }
+    closeModal("modalBuy");
+  });
+})();
