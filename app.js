@@ -146,8 +146,10 @@
 
   let db = null;
   try {
-    firebase.initializeApp(firebaseConfig);
-    db = firebase.database();
+    if (window.firebase && firebase.initializeApp) {
+      const app = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+      db = app.database();
+    }
   } catch (err) {
     console.warn("Init:", err);
   }
@@ -155,9 +157,11 @@
   const $ = (id) => document.getElementById(id);
   const normMail = (v) => String(v || "").trim().toLowerCase();
   const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  const getRealSeller = (obj) => normMail((obj && (obj.realSellerEmail || obj.sellerEmail)) || "");
 
   function toast(msg) {
     const el = $("toast");
+    if (!el) return;
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(toast._t);
@@ -186,7 +190,9 @@
     if (!digits) return "";
     return (Number(digits) / 100).toLocaleString(navigator.language || "pt-BR", { style: "currency", currency: "BRL" });
   }
-  $("postPrice").addEventListener("input", (e) => { e.target.value = formatBRLPrice(e.target.value); });
+  if ($("postPrice")) {
+    $("postPrice").addEventListener("input", (e) => { e.target.value = formatBRLPrice(e.target.value); });
+  }
 
   function detectChromeOS() {
     try {
@@ -229,9 +235,9 @@
   const actorKey = () => activeEmail || `dev:${deviceId}`;
 
   const localDB = {
-    getPosts: () => JSON.parse(localStorage.getItem("xx_posts") || "{}"),
+    getPosts: () => { try { return JSON.parse(localStorage.getItem("xx_posts") || "{}"); } catch (_) { return {}; } },
     setPosts: (v) => localStorage.setItem("xx_posts", JSON.stringify(v)),
-    getOrders: () => JSON.parse(localStorage.getItem("xx_orders") || "{}"),
+    getOrders: () => { try { return JSON.parse(localStorage.getItem("xx_orders") || "{}"); } catch (_) { return {}; } },
     setOrders: (v) => localStorage.setItem("xx_orders", JSON.stringify(v)),
     getLogo: () => localStorage.getItem("xx_logo") || "",
     setLogo: (v) => localStorage.setItem("xx_logo", v)
@@ -242,44 +248,44 @@
   let activeBuyPost = null;
   let chosenMethod = "";
 
-  // Estado do guard de 8 dígitos
   let keyGuardInterval = null;
   let keyGuardTimeout = null;
-  let pendingGuardAction = null; // { postId, type: "edit" | "del" }
+  let pendingGuardAction = null;
   const unlockedPostsSession = new Set();
 
   function applyStaticI18N() {
-    $("heroDesc").textContent = T.heroDesc;
-    $("btnWhatsappGroup").textContent = T.waGroup;
-    $("btnWhatsappChannel").textContent = T.waChannel;
-    $("btnNewPost").textContent = T.newPost;
-    $("btnSetLogo").textContent = T.setLogo;
-    $("btnOpenChat2").textContent = T.salesCodes;
-    $("catalogTitle").textContent = T.catalog;
-    $("supportLabel").textContent = T.support;
-    $("accountLabelFooter").textContent = T.account;
-    $("accountModalTitle").textContent = T.yourAccount;
-    $("accountEmailLabel").textContent = T.yourGmail;
-    $("btnSaveAccount").textContent = T.save;
-    $("btnLogoutEmail").textContent = T.clear;
-    $("logoModalTitle").textContent = T.panelLogo;
-    $("lblSiteLogo").textContent = T.urlOrFile;
-    $("btnSaveLogo").textContent = T.saveLogo;
-    $("lblPostLogo").textContent = T.lblPostLogo;
-    $("lblPostPrice").textContent = T.lblPostPrice;
-    $("lblPostLink").textContent = T.lblPostLink;
-    $("lblPostTitle").textContent = T.lblPostTitle;
-    $("lblPostSeller").textContent = T.lblPostSeller;
-    $("lblMethods").textContent = T.lblMethods;
-    $("lblPixKey").textContent = T.lblPixKey;
-    $("lblPaypalLink").textContent = T.lblPaypalLink;
-    $("btnPublishPost").textContent = T.publish;
-    $("buyHeader").textContent = T.choosePayment;
-    $("lblMethodPrefix").textContent = T.method;
-    $("btnOpenPaypal").textContent = T.openPaypal;
-    $("lblBuyerEmail").textContent = T.buyerEmail;
-    $("btnBackStep1").textContent = T.back;
-    $("btnSubmitOrder").textContent = T.submitOrder;
+    const setText = (id, val) => { const el = $(id); if (el) el.textContent = val; };
+    setText("heroDesc", T.heroDesc);
+    setText("btnWhatsappGroup", T.waGroup);
+    setText("btnWhatsappChannel", T.waChannel);
+    setText("btnNewPost", T.newPost);
+    setText("btnSetLogo", T.setLogo);
+    setText("btnOpenChat2", T.salesCodes);
+    setText("catalogTitle", T.catalog);
+    setText("supportLabel", T.support);
+    setText("accountLabelFooter", T.account);
+    setText("accountModalTitle", T.yourAccount);
+    setText("accountEmailLabel", T.yourGmail);
+    setText("btnSaveAccount", T.save);
+    setText("btnLogoutEmail", T.clear);
+    setText("logoModalTitle", T.panelLogo);
+    setText("lblSiteLogo", T.urlOrFile);
+    setText("btnSaveLogo", T.saveLogo);
+    setText("lblPostLogo", T.lblPostLogo);
+    setText("lblPostPrice", T.lblPostPrice);
+    setText("lblPostLink", T.lblPostLink);
+    setText("lblPostTitle", T.lblPostTitle);
+    setText("lblPostSeller", T.lblPostSeller);
+    setText("lblMethods", T.lblMethods);
+    setText("lblPixKey", T.lblPixKey);
+    setText("lblPaypalLink", T.lblPaypalLink);
+    setText("btnPublishPost", T.publish);
+    setText("buyHeader", T.choosePayment);
+    setText("lblMethodPrefix", T.method);
+    setText("btnOpenPaypal", T.openPaypal);
+    setText("lblBuyerEmail", T.buyerEmail);
+    setText("btnBackStep1", T.back);
+    setText("btnSubmitOrder", T.submitOrder);
   }
 
   function clearKeyGuardTimers() {
@@ -287,9 +293,10 @@
     if (keyGuardTimeout) { clearTimeout(keyGuardTimeout); keyGuardTimeout = null; }
   }
 
-  function openModal(id) { $(id).classList.add("open"); }
+  function openModal(id) { const el = $(id); if (el) el.classList.add("open"); }
   function closeModal(id) {
-    $(id).classList.remove("open");
+    const el = $(id);
+    if (el) el.classList.remove("open");
     if (id === "modalOwnerKeyGuard") {
       clearKeyGuardTimers();
       pendingGuardAction = null;
@@ -306,7 +313,7 @@
 
   function isOwner(p) {
     if (!p) return false;
-    const realMail = normMail(p.realSellerEmail || p.sellerEmail);
+    const realMail = getRealSeller(p);
     if (activeEmail && realMail === activeEmail) return true;
     return Boolean(p.ownerKey && p.ownerKey === actorKey());
   }
@@ -315,32 +322,33 @@
   function applyUI() {
     isAdmin = (activeEmail === ADM_MAIL) || (deviceId === ADM_DEVICE_ID);
     canPost = isChromeOS || isAdmin;
-    $("activeIdentityLabel").textContent = activeEmail || T.none;
-    $("roleLabel").textContent = isAdmin ? T.admPanel : T.showcase;
-    $("btnNewPost").classList.toggle("hide", !canPost);
-    $("btnSetLogo").classList.toggle("hide", !isAdmin);
-    $("chatTitle").textContent = isAdmin ? T.ordersAdm : T.salesCodes;
+    if ($("activeIdentityLabel")) $("activeIdentityLabel").textContent = activeEmail || T.none;
+    if ($("roleLabel")) $("roleLabel").textContent = isAdmin ? T.admPanel : T.showcase;
+    if ($("btnNewPost")) $("btnNewPost").classList.toggle("hide", !canPost);
+    if ($("btnSetLogo")) $("btnSetLogo").classList.toggle("hide", !isAdmin);
+    if ($("chatTitle")) $("chatTitle").textContent = isAdmin ? T.ordersAdm : T.salesCodes;
     renderPosts(postsCache);
     renderOrders(ordersCache);
   }
 
   function setLogo(url) {
-    if (url && /^https?:|^data:image\//.test(url)) {
+    if (url && /^https?:|^data:image\//.test(url) && $("siteLogoBox")) {
       $("siteLogoBox").innerHTML = `<img src="${esc(url)}" alt="Logo">`;
     }
   }
 
   function renderPosts(data) {
-    postsCache = data || {};
+    postsCache = (data && typeof data === "object") ? data : {};
     const keys = Object.keys(postsCache).reverse();
-    $("postCount").textContent = `${keys.length} ${keys.length === 1 ? T.itemOne : T.itemMany}`;
+    if ($("postCount")) $("postCount").textContent = `${keys.length} ${keys.length === 1 ? T.itemOne : T.itemMany}`;
     const grid = $("productGrid");
+    if (!grid) return;
     if (!keys.length) {
       grid.innerHTML = `<div class="empty-state">${esc(T.emptyCatalog)}</div>`;
       return;
     }
     grid.innerHTML = keys.map((id) => {
-      const p = postsCache[id];
+      const p = postsCache[id] || {};
       const own = isOwner(p);
       const manage = canManage(p) || Boolean(p.ownerPin);
       const media = p.logo ? `<img src="${esc(p.logo)}" alt="${esc(p.title)}">` : `<div class="placeholder-svg">IMG</div>`;
@@ -371,22 +379,15 @@
   }
 
   function renderOrders(data) {
-    ordersCache = data || {};
+    ordersCache = (data && typeof data === "object") ? data : {};
     const keys = Object.keys(ordersCache).reverse().filter((k) => {
-      const o = ordersCache[k];
+      const o = ordersCache[k] || {};
       if (isAdmin) return true;
-      const realSeller = normMail(o.realSellerEmail || o.sellerEmail);
+      const realSeller = getRealSeller(o);
       return activeEmail && realSeller === activeEmail;
     });
-    const pending = keys.filter((k) => ordersCache[k].status !== "confirmado").length;
+    const pending = keys.filter((k) => (ordersCache[k] || {}).status !== "confirmado").length;
     const badge = $("orderBadge");
-    badge.textContent = pending;
-    badge.style.display = pending > 0 ? "flex" : "none";
-
-    const list = $("orderList");
-    if (!keys.length) { list.innerHTML = `<div class="empty-state">${esc(T.noOrders)}</div>`; return; }
-    list.innerHTML = keys.map((id) => {
-      const o = ordersCache[id];
-      const confirmed = o.status === "confirmado";
-      const { subject, body } = buildOrderMail(o);
-      const mailto = `mailto:${encodeURIComponent(o.email)}?subject=${encodeUR
+    if (badge) {
+      badge.textContent = pending;
+ 
