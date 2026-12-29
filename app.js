@@ -2,14 +2,11 @@
   "use strict";
 
   const ADM_MAIL = "rodnrodn477@gmail.com";
-  const SUPPORT_MAIL = "rodnrodn477@gmail.com";
   const ADM_DEVICE_ID = "F4BD45B8FF3003DB";
 
   const PAYPAL_ID_LEN = 17;
   const GIFTCARD_CODE_LEN = 16;
   const PIX_CODE_LEN = 32;
-  const OWNER_KEY_LEN = 8;
-  const KEY_GUARD_SECONDS = 8;
 
   const I18N = {
     pt: {
@@ -44,94 +41,12 @@
       confirmed: "Confirmado", pending: "Aguardando", openGmail: "Abrir Gmail",
       emailApp: "App E-mail", copyMsg: "Copiar Msg", noOrders: "Nenhum pedido para a sua conta.",
       ordersAdm: "Pedidos — ADM", copied: "copiado.", saved: "Salvo.", cleared: "Limpo.",
-      published: "Publicado.", deleted: "Apagado.", noPerm: "Sem permissão.", cantBuyOwn: "Você não pode comprar o seu próprio item.",
-      errOwnerKey8: "A key de proteção precisa ter exatamente 8 números.",
-      errWrongKey: "Key incorreta.",
-      keyPanelShown: "Campo de key (8 dígitos) revelado."
-    },
-    en: {
-      online: "Online", reconnecting: "Reconnecting...", offline: "Offline",
-      heroDesc: "Welcome to the server. Browse the catalog, pick what you want, and place your order.",
-      waGroup: "WhatsApp Group", waChannel: "Community Channel",
-      showcase: "Showcase", admPanel: "Admin Panel", newPost: "Post Item", editPost: "Edit Item",
-      setLogo: "Change Logo", salesCodes: "Sales / Codes", catalog: "Catalog", itemOne: "item", itemMany: "items",
-      emptyCatalog: "No items available right now.", support: "Support", account: "Account", none: "not set",
-      yourAccount: "Your Account", yourGmail: "Your Gmail", save: "Save", clear: "Clear",
-      saveLogo: "Save Logo", panelLogo: "Panel Logo", urlOrFile: "URL or file",
-      lblPostLogo: "1. Image / Logo (URL or file)", lblPostPrice: "2. Price", lblPostLink: "3. Product link",
-      lblPostTitle: "4. Title", lblPostSeller: "5. Seller Gmail", lblMethods: "6. Payment methods (pick 1, 2 or all 3)",
-      lblPixKey: "7. Pix key (optional)", lblPaypalLink: "8. PayPal link (optional)", publish: "Publish",
-      buy: "Buy", yourListing: "Your listing", edit: "Edit", del: "Delete", seller: "Seller",
-      choosePayment: "Choose Payment", method: "Method", openPaypal: "Open PayPal",
-      buyerEmail: "Your Gmail", back: "Back", submitOrder: "Submit Order",
-      pixSub: "Send Pix receipt or code", paypalSub: "Open PayPal and enter code", giftSub: "UPPERCASE code",
-      pixInfo: "Send Pix to the key shown and enter the code/receipt.",
-      paypalInfo: "Open PayPal, pay, and enter the transaction CODE.",
-      giftInfo: "Enter the Gift Card code (letters become UPPERCASE).",
-      pixLabel: "Pix Code / Receipt", paypalLabel: "PayPal CODE", giftLabel: "Gift Card Code",
-      alnumHint: (n) => `Letters and numbers (${n} chars)`,
-      upperHint: (n) => `Uppercase and numbers (${n} chars)`,
-      errAlnum: (m) => `Use letters and numbers only for ${m}.`,
-      errMin: (m, e, l) => `Error: ${m} needs ${e} characters (${e - l} missing).`,
-      errMax: (m, e) => `Error: ${m} exceeded ${e} characters.`,
-      errPickMethod: "Select at least 1 payment method.",
-      noMethods: "No payment methods enabled for this item.",
-      orderSent: "Order sent to seller.", confirmPay: "Confirm Payment",
-      confirmed: "Confirmed", pending: "Pending", openGmail: "Open Gmail",
-      emailApp: "Email App", copyMsg: "Copy Msg", noOrders: "No orders for your account.",
-      ordersAdm: "Orders — Admin", copied: "copied.", saved: "Saved.", cleared: "Cleared.",
-      published: "Published.", deleted: "Deleted.", noPerm: "No permission.", cantBuyOwn: "You cannot buy your own item.",
-      errOwnerKey8: "Protection key must be exactly 8 digits.",
-      errWrongKey: "Incorrect key.",
-      keyPanelShown: "Key field (8 digits) revealed."
-    },
-    es: {
-      online: "En línea", reconnecting: "Reconectando...", offline: "Sin conexión",
-      heroDesc: "Bienvenido al servidor. Mira el catálogo, elige lo que quieres comprar y haz tu pedido.",
-      waGroup: "Grupo WhatsApp", waChannel: "Canal Comunidad",
-      showcase: "Vitrina", admPanel: "Panel ADMIN", newPost: "Publicar", editPost: "Editar",
-      setLogo: "Cambiar Logo", salesCodes: "Ventas / Códigos", catalog: "Catálogo", itemOne: "artículo", itemMany: "artículos",
-      emptyCatalog: "No hay artículos disponibles.", support: "Soporte", account: "Cuenta", none: "no definida",
-      yourAccount: "Tu Cuenta", yourGmail: "Tu Gmail", save: "Guardar", clear: "Limpiar",
-      saveLogo: "Guardar Logo", panelLogo: "Logo del Panel", urlOrFile: "URL o archivo",
-      lblPostLogo: "1. Imagen / Logo (URL o archivo)", lblPostPrice: "2. Precio", lblPostLink: "3. Enlace",
-      lblPostTitle: "4. Título", lblPostSeller: "5. Gmail vendedor", lblMethods: "6. Métodos de pago (1, 2 o los 3)",
-      lblPixKey: "7. Clave Pix (opcional)", lblPaypalLink: "8. Enlace PayPal (opcional)", publish: "Publicar",
-      buy: "Comprar", yourListing: "Tu publicación", edit: "Editar", del: "Borrar", seller: "Vendedor",
-      choosePayment: "Elegir Pago", method: "Método", openPaypal: "Abrir PayPal",
-      buyerEmail: "Tu Gmail", back: "Atrás", submitOrder: "Enviar Pedido",
-      pixSub: "Código o comprobante Pix", paypalSub: "Abrir PayPal y poner código", giftSub: "Código en MAYÚSCULAS",
-      pixInfo: "Envía Pix a la clave indicada y escribe el código.",
-      paypalInfo: "Abre PayPal, paga y escribe el CÓDIGO de la transacción.",
-      giftInfo: "Escribe el código de Gift Card (letras en MAYÚSCULAS).",
-      pixLabel: "Código / Comprobante Pix", paypalLabel: "CÓDIGO PayPal", giftLabel: "Código Gift Card",
-      alnumHint: (n) => `Letras y números (${n} caracteres)`,
-      upperHint: (n) => `Mayúsculas y números (${n} caracteres)`,
-      errAlnum: (m) => `Usa solo letras y números en ${m}.`,
-      errMin: (m, e, l) => `Error: ${m} requiere ${e} caracteres (faltan ${e - l}).`,
-      errMax: (m, e) => `Error: ${m} supera el límite de ${e} caracteres.`,
-      errPickMethod: "Elige al menos 1 método de pago.",
-      noMethods: "Sin métodos de pago activos.",
-      orderSent: "Pedido enviado.", confirmPay: "Confirmar Pago",
-      confirmed: "Confirmado", pending: "Pendiente", openGmail: "Abrir Gmail",
-      emailApp: "App Correo", copyMsg: "Copiar Msg", noOrders: "Sin pedidos para tu cuenta.",
-      ordersAdm: "Pedidos — ADMIN", copied: "copiado.", saved: "Guardado.", cleared: "Limpiado.",
-      published: "Publicado.", deleted: "Borrado.", noPerm: "Sin permiso.", cantBuyOwn: "No puedes comprar tu propio artículo.",
-      errOwnerKey8: "La key debe tener exactamente 8 números.",
-      errWrongKey: "Key incorrecta.",
-      keyPanelShown: "Campo de key (8 dígitos) visible."
+      published: "Publicado.", deleted: "Apagado.", noPerm: "Sem permissão.", cantBuyOwn: "Você não pode comprar o seu próprio item."
     }
   };
 
-  function getLang() {
-    const raw = (navigator.language || "en").toLowerCase();
-    if (raw.startsWith("pt")) return "pt";
-    if (raw.startsWith("es")) return "es";
-    return "en";
-  }
-  const lang = getLang();
-  const T = I18N[lang] || I18N.en;
-  document.documentElement.lang = navigator.language || lang;
+  const T = I18N.pt;
+  document.documentElement.lang = "pt-BR";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBxRunJJGlafB4a2wr-m_yPpa62TUclmj4",
@@ -146,10 +61,8 @@
 
   let db = null;
   try {
-    if (window.firebase && firebase.initializeApp) {
-      const app = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
-      db = app.database();
-    }
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
   } catch (err) {
     console.warn("Init:", err);
   }
@@ -157,11 +70,9 @@
   const $ = (id) => document.getElementById(id);
   const normMail = (v) => String(v || "").trim().toLowerCase();
   const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-  const getRealSeller = (obj) => normMail((obj && (obj.realSellerEmail || obj.sellerEmail)) || "");
 
   function toast(msg) {
     const el = $("toast");
-    if (!el) return;
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(toast._t);
@@ -188,26 +99,16 @@
   function formatBRLPrice(raw) {
     const digits = String(raw || "").replace(/\D/g, "");
     if (!digits) return "";
-    return (Number(digits) / 100).toLocaleString(navigator.language || "pt-BR", { style: "currency", currency: "BRL" });
+    return (Number(digits) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   }
-  if ($("postPrice")) {
-    $("postPrice").addEventListener("input", (e) => { e.target.value = formatBRLPrice(e.target.value); });
-  }
+  $("postPrice").addEventListener("input", (e) => { e.target.value = formatBRLPrice(e.target.value); });
 
   function detectChromeOS() {
-    try {
-      if (window.Android && typeof window.Android.isChromeOS === "function" && Boolean(window.Android.isChromeOS())) return true;
-    } catch (_) {}
     const ua = navigator.userAgent || "";
-    const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
-    if (/CrOS|ChromeOS/i.test(ua) || /Chrome\s*OS/i.test(platform)) return true;
-    return new URLSearchParams(location.search).get("cros") === "1";
+    return /CrOS|ChromeOS/i.test(ua) || new URLSearchParams(location.search).get("cros") === "1";
   }
 
   function getDeviceId() {
-    try {
-      if (window.Android && typeof window.Android.getDeviceId === "function") return String(window.Android.getDeviceId()).trim();
-    } catch (_) {}
     const p = new URLSearchParams(location.search).get("did");
     if (p) { localStorage.setItem("xx_did", p.trim()); return p.trim(); }
     let s = localStorage.getItem("xx_did");
@@ -216,12 +117,6 @@
   }
 
   function getEmail() {
-    try {
-      if (window.Android && typeof window.Android.getUserEmail === "function") {
-        const m = normMail(window.Android.getUserEmail());
-        if (m) return m;
-      }
-    } catch (_) {}
     const p = normMail(new URLSearchParams(location.search).get("email"));
     if (p) { localStorage.setItem("xx_email", p); return p; }
     return normMail(localStorage.getItem("xx_email") || "");
@@ -235,9 +130,9 @@
   const actorKey = () => activeEmail || `dev:${deviceId}`;
 
   const localDB = {
-    getPosts: () => { try { return JSON.parse(localStorage.getItem("xx_posts") || "{}"); } catch (_) { return {}; } },
+    getPosts: () => JSON.parse(localStorage.getItem("xx_posts") || "{}"),
     setPosts: (v) => localStorage.setItem("xx_posts", JSON.stringify(v)),
-    getOrders: () => { try { return JSON.parse(localStorage.getItem("xx_orders") || "{}"); } catch (_) { return {}; } },
+    getOrders: () => JSON.parse(localStorage.getItem("xx_orders") || "{}"),
     setOrders: (v) => localStorage.setItem("xx_orders", JSON.stringify(v)),
     getLogo: () => localStorage.getItem("xx_logo") || "",
     setLogo: (v) => localStorage.setItem("xx_logo", v)
@@ -247,61 +142,13 @@
   let ordersCache = {};
   let activeBuyPost = null;
   let chosenMethod = "";
+  let pendingProtectedAction = null;
+  let pinTimerId = null;
+  let lastProtectedPostId = null;
+  let customSecretKey = localStorage.getItem("xx_secret_key") || "";
 
-  let keyGuardInterval = null;
-  let keyGuardTimeout = null;
-  let pendingGuardAction = null;
-  const unlockedPostsSession = new Set();
-
-  function applyStaticI18N() {
-    const setText = (id, val) => { const el = $(id); if (el) el.textContent = val; };
-    setText("heroDesc", T.heroDesc);
-    setText("btnWhatsappGroup", T.waGroup);
-    setText("btnWhatsappChannel", T.waChannel);
-    setText("btnNewPost", T.newPost);
-    setText("btnSetLogo", T.setLogo);
-    setText("btnOpenChat2", T.salesCodes);
-    setText("catalogTitle", T.catalog);
-    setText("supportLabel", T.support);
-    setText("accountLabelFooter", T.account);
-    setText("accountModalTitle", T.yourAccount);
-    setText("accountEmailLabel", T.yourGmail);
-    setText("btnSaveAccount", T.save);
-    setText("btnLogoutEmail", T.clear);
-    setText("logoModalTitle", T.panelLogo);
-    setText("lblSiteLogo", T.urlOrFile);
-    setText("btnSaveLogo", T.saveLogo);
-    setText("lblPostLogo", T.lblPostLogo);
-    setText("lblPostPrice", T.lblPostPrice);
-    setText("lblPostLink", T.lblPostLink);
-    setText("lblPostTitle", T.lblPostTitle);
-    setText("lblPostSeller", T.lblPostSeller);
-    setText("lblMethods", T.lblMethods);
-    setText("lblPixKey", T.lblPixKey);
-    setText("lblPaypalLink", T.lblPaypalLink);
-    setText("btnPublishPost", T.publish);
-    setText("buyHeader", T.choosePayment);
-    setText("lblMethodPrefix", T.method);
-    setText("btnOpenPaypal", T.openPaypal);
-    setText("lblBuyerEmail", T.buyerEmail);
-    setText("btnBackStep1", T.back);
-    setText("btnSubmitOrder", T.submitOrder);
-  }
-
-  function clearKeyGuardTimers() {
-    if (keyGuardInterval) { clearInterval(keyGuardInterval); keyGuardInterval = null; }
-    if (keyGuardTimeout) { clearTimeout(keyGuardTimeout); keyGuardTimeout = null; }
-  }
-
-  function openModal(id) { const el = $(id); if (el) el.classList.add("open"); }
-  function closeModal(id) {
-    const el = $(id);
-    if (el) el.classList.remove("open");
-    if (id === "modalOwnerKeyGuard") {
-      clearKeyGuardTimers();
-      pendingGuardAction = null;
-    }
-  }
+  function openModal(id) { $(id).classList.add("open"); $(id).classList.remove("hide"); }
+  function closeModal(id) { $(id).classList.remove("open"); }
   document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => closeModal(b.dataset.close)));
 
   function readFile(file, cb) {
@@ -313,8 +160,8 @@
 
   function isOwner(p) {
     if (!p) return false;
-    const realMail = getRealSeller(p);
-    if (activeEmail && realMail === activeEmail) return true;
+    const real = normMail(p.sellerEmailReal || p.sellerEmail);
+    if (activeEmail && real === activeEmail) return true;
     return Boolean(p.ownerKey && p.ownerKey === actorKey());
   }
   const canManage = (p) => Boolean(isAdmin || isOwner(p));
@@ -322,42 +169,42 @@
   function applyUI() {
     isAdmin = (activeEmail === ADM_MAIL) || (deviceId === ADM_DEVICE_ID);
     canPost = isChromeOS || isAdmin;
-    if ($("activeIdentityLabel")) $("activeIdentityLabel").textContent = activeEmail || T.none;
-    if ($("roleLabel")) $("roleLabel").textContent = isAdmin ? T.admPanel : T.showcase;
-    if ($("btnNewPost")) $("btnNewPost").classList.toggle("hide", !canPost);
-    if ($("btnSetLogo")) $("btnSetLogo").classList.toggle("hide", !isAdmin);
-    if ($("chatTitle")) $("chatTitle").textContent = isAdmin ? T.ordersAdm : T.salesCodes;
+    $("activeIdentityLabel").textContent = activeEmail || T.none;
+    $("roleLabel").textContent = isAdmin ? T.admPanel : T.showcase;
+    $("btnNewPost").classList.toggle("hide", !canPost);
+    $("btnSetLogo").classList.toggle("hide", !isAdmin);
+    $("chatTitle").textContent = isAdmin ? T.ordersAdm : T.salesCodes;
     renderPosts(postsCache);
     renderOrders(ordersCache);
   }
 
   function setLogo(url) {
-    if (url && /^https?:|^data:image\//.test(url) && $("siteLogoBox")) {
+    if (url && /^https?:|^data:image\//.test(url)) {
       $("siteLogoBox").innerHTML = `<img src="${esc(url)}" alt="Logo">`;
     }
   }
 
   function renderPosts(data) {
-    postsCache = (data && typeof data === "object") ? data : {};
+    postsCache = data || {};
     const keys = Object.keys(postsCache).reverse();
-    if ($("postCount")) $("postCount").textContent = `${keys.length} ${keys.length === 1 ? T.itemOne : T.itemMany}`;
+    $("postCount").textContent = `${keys.length} ${keys.length === 1 ? T.itemOne : T.itemMany}`;
     const grid = $("productGrid");
-    if (!grid) return;
     if (!keys.length) {
       grid.innerHTML = `<div class="empty-state">${esc(T.emptyCatalog)}</div>`;
       return;
     }
     grid.innerHTML = keys.map((id) => {
-      const p = postsCache[id] || {};
+      const p = postsCache[id];
       const own = isOwner(p);
-      const manage = canManage(p) || Boolean(p.ownerPin);
+      const manage = canManage(p);
       const media = p.logo ? `<img src="${esc(p.logo)}" alt="${esc(p.title)}">` : `<div class="placeholder-svg">IMG</div>`;
+      const realSeller = p.sellerEmailReal || p.sellerEmail || "-";
       return `
         <article class="card">
           <div class="card-media">${media}<div class="price-tag">${esc(p.price)}</div></div>
           <div class="card-body">
             <div class="card-title">${esc(p.title)}</div>
-            <div class="card-meta">${esc(T.seller)}: ${esc(SUPPORT_MAIL)}</div>
+            <div class="card-meta" title="Ref: ${esc(realSeller)}">${esc(T.seller)}: ${esc(ADM_MAIL)} (suporte)</div>
             <div class="card-actions">
               ${own ? `<button class="btn btn-ghost btn-sm" disabled>${esc(T.yourListing)}</button>` : `<button class="btn btn-primary btn-sm" onclick="window.__buy('${esc(id)}')">${esc(T.buy)}</button>`}
               ${manage ? `<div class="owner-row"><button class="btn btn-ghost btn-sm" onclick="window.__edit('${esc(id)}')">${esc(T.edit)}</button><button class="btn btn-danger btn-sm" onclick="window.__del('${esc(id)}')">${esc(T.del)}</button></div>` : ``}
@@ -367,27 +214,239 @@
     }).join("");
   }
 
-  function buildOrderMail(o) {
-    const subject = `${o.productTitle} - XxdronixX Client Mobile`;
-    const body = [
-      `${o.productTitle} (${o.price})`,
-      `${T.method}: ${o.method}`,
-      `${T.seller}: ${SUPPORT_MAIL}`,
-      `${o.productLink}`
-    ].join("\n");
-    return { subject, body };
+  function renderOrders(data) {
+    ordersCache = data || {};
+    const keys = Object.keys(ordersCache).reverse().filter((k) => {
+      const o = ordersCache[k];
+      if (isAdmin) return true;
+      const real = normMail(o.sellerEmailReal || o.sellerEmail);
+      return activeEmail && real === activeEmail;
+    });
+    const pending = keys.filter((k) => ordersCache[k].status !== "confirmado").length;
+    const badge = $("orderBadge");
+    badge.textContent = pending;
+    badge.style.display = pending > 0 ? "flex" : "none";
+
+    const list = $("orderList");
+    if (!keys.length) { list.innerHTML = `<div class="empty-state">${esc(T.noOrders)}</div>`; return; }
+    list.innerHTML = keys.map((id) => {
+      const o = ordersCache[id];
+      const confirmed = o.status === "confirmado";
+      const realSeller = o.sellerEmailReal || o.sellerEmail || ADM_MAIL;
+      return `
+        <div class="order-item">
+          <div class="row"><strong>${esc(o.productTitle)} (${esc(o.price)})</strong><span class="status-pill ${confirmed ? "st-confirmado" : "st-pendente"}">${confirmed ? esc(T.confirmed) : esc(T.pending)}</span></div>
+          <div title="Ref: ${esc(realSeller)}">${esc(T.seller)}: <strong>${esc(ADM_MAIL)}</strong> | <strong>${esc(o.email)}</strong></div>
+          <div>${esc(T.method)}: <strong>${esc(o.method)}</strong></div>
+          <div class="order-code">${esc(o.coupon)}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="window.__confirmOrder('${esc(id)}')">${esc(T.confirmPay)}</button>
+            <button class="btn btn-danger btn-sm" onclick="window.__delOrder('${esc(id)}')">${esc(T.del)}</button>
+          </div>
+        </div>`;
+    }).join("");
   }
 
-  function renderOrders(data) {
-    ordersCache = (data && typeof data === "object") ? data : {};
-    const keys = Object.keys(ordersCache).reverse().filter((k) => {
-      const o = ordersCache[k] || {};
-      if (isAdmin) return true;
-      const realSeller = getRealSeller(o);
-      return activeEmail && realSeller === activeEmail;
+  if (db) {
+    db.ref(".info/connected").on("value", (snap) => {
+      const online = Boolean(snap.val());
+      $("connDot").classList.toggle("dot-warn", !online);
+      $("connStatus").textContent = online ? T.online : T.reconnecting;
     });
-    const pending = keys.filter((k) => (ordersCache[k] || {}).status !== "confirmado").length;
-    const badge = $("orderBadge");
-    if (badge) {
-      badge.textContent = pending;
- 
+    db.ref("posts").on("value", (s) => renderPosts(s.val() || {}), (err) => toast(err.message));
+    db.ref("orders").on("value", (s) => renderOrders(s.val() || {}));
+    db.ref("settings/logo").on("value", (s) => setLogo(s.val() || ""));
+  } else {
+    $("connStatus").textContent = T.offline;
+    setLogo(localDB.getLogo());
+    postsCache = localDB.getPosts();
+    ordersCache = localDB.getOrders();
+  }
+
+  applyUI();
+
+  $("btnAccount").addEventListener("click", () => { $("accountEmailInput").value = activeEmail; openModal("modalAccount"); });
+  $("formAccount").addEventListener("submit", (e) => {
+    e.preventDefault();
+    activeEmail = normMail($("accountEmailInput").value);
+    localStorage.setItem("xx_email", activeEmail);
+    applyUI(); closeModal("modalAccount"); toast(T.saved);
+  });
+  $("btnLogoutEmail").addEventListener("click", () => {
+    activeEmail = ""; localStorage.removeItem("xx_email");
+    applyUI(); closeModal("modalAccount"); toast(T.cleared);
+  });
+
+  function syncMethodInputs() {
+    $("grpPixKey").classList.toggle("hide", !$("allowPix").checked);
+    $("grpPaypalLink").classList.toggle("hide", !$("allowPaypal").checked);
+  }
+  $("allowPix").addEventListener("change", syncMethodInputs);
+  $("allowPaypal").addEventListener("change", syncMethodInputs);
+
+  $("btnNewPost").addEventListener("click", () => {
+    if (!canPost) return toast(T.noPerm);
+    $("modalPostTitle").textContent = T.newPost;
+    $("formPost").reset(); $("postId").value = "";
+    $("allowPix").checked = true; $("allowPaypal").checked = true; $("allowGiftCard").checked = true;
+    syncMethodInputs();
+    if (activeEmail) $("postSellerEmail").value = activeEmail;
+    openModal("modalPost");
+  });
+
+  $("btnSetLogo").addEventListener("click", () => { if (isAdmin) openModal("modalLogo"); });
+  $("btnOpenChat").addEventListener("click", () => openModal("modalChat"));
+  $("btnOpenChat2").addEventListener("click", () => openModal("modalChat"));
+
+  $("postLogoFile").addEventListener("change", (e) => readFile(e.target.files[0], (u) => { $("postLogo").value = u; }));
+  $("siteLogoFile").addEventListener("change", (e) => readFile(e.target.files[0], (u) => { $("siteLogoUrl").value = u; }));
+
+  $("formLogo").addEventListener("submit", (e) => {
+    e.preventDefault(); if (!isAdmin) return;
+    const url = $("siteLogoUrl").value.trim(); if (!url) return;
+    if (db) db.ref("settings/logo").set(url).then(() => toast(T.saved)).catch((err) => toast(err.message));
+    else { localDB.setLogo(url); setLogo(url); }
+    closeModal("modalLogo");
+  });
+
+  $("formPost").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!canPost) return toast(T.noPerm);
+
+    const methods = [];
+    if ($("allowPix").checked) methods.push("Pix");
+    if ($("allowPaypal").checked) methods.push("PayPal");
+    if ($("allowGiftCard").checked) methods.push("Gift Card");
+    if (!methods.length) return toast(T.errPickMethod);
+
+    const rawPin = ($("postEditPin").value || "").replace(/\D/g, "");
+    if (isAdmin && rawPin.length !== 8) {
+      return toast("ADM: digite uma key de 8 números.");
+    }
+
+    const price = formatBRLPrice($("postPrice").value);
+    if (!price) return toast(T.lblPostPrice);
+    const id = $("postId").value || ("p_" + Date.now());
+    const existing = postsCache[id];
+    if (existing && !canManage(existing)) return toast(T.noPerm);
+
+    const sellerEmailReal = normMail($("postSellerEmail").value) || activeEmail || ADM_MAIL;
+    const payload = {
+      logo: $("postLogo").value.trim(),
+      price,
+      link: $("postLink").value.trim(),
+      title: $("postTitle").value.trim(),
+      sellerEmail: ADM_MAIL,
+      sellerEmailReal,
+      editPin: rawPin.length === 8 ? rawPin : ((existing && existing.editPin) || ""),
+      paymentMethods: methods,
+      pixKey: methods.includes("Pix") ? $("postPixKey").value.trim() : "",
+      paypalLink: methods.includes("PayPal") ? $("postPaypalLink").value.trim() : "",
+      ownerKey: (existing && existing.ownerKey) || actorKey(),
+      updatedAt: Date.now()
+    };
+
+    if (db) db.ref("posts/" + id).set(payload).then(() => toast(T.published)).catch((err) => toast(err.message));
+    else { const all = localDB.getPosts(); all[id] = payload; localDB.setPosts(all); renderPosts(all); }
+    closeModal("modalPost");
+  });
+
+  function triggerHideAndBuy(id) {
+    $("appRoot").classList.add("hide");
+    $("lockedBanner").classList.remove("hide");
+    toast("Sem key em 8s — painel ocultado.");
+    if (id && typeof window.__buy === "function") window.__buy(id);
+  }
+
+  $("btnLockedBuy").addEventListener("click", () => {
+    if (lastProtectedPostId && typeof window.__buy === "function") window.__buy(lastProtectedPostId);
+  });
+
+  function runProtectedPostAction(id, actionFn) {
+    const p = postsCache[id];
+    if (!p) return;
+    lastProtectedPostId = id;
+    const needsPin = Boolean(p.editPin) && !isOwner(p);
+    if (!needsPin) {
+      if (!canManage(p)) return toast(T.noPerm);
+      return actionFn(id);
+    }
+
+    pendingProtectedAction = { id, pin: p.editPin, actionFn };
+    $("unlockPinInput").value = "";
+    let left = 8;
+    $("pinCountdown").textContent = `${left}s`;
+    openModal("modalPinUnlock");
+
+    clearInterval(pinTimerId);
+    pinTimerId = setInterval(() => {
+      left -= 1;
+      $("pinCountdown").textContent = `${Math.max(0, left)}s`;
+      if (left <= 0) {
+        clearInterval(pinTimerId);
+        closeModal("modalPinUnlock");
+        triggerHideAndBuy(id);
+      }
+    }, 1000);
+  }
+
+  $("formPinUnlock").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!pendingProtectedAction) return;
+    const typed = ($("unlockPinInput").value || "").replace(/\D/g, "");
+    if (typed === pendingProtectedAction.pin) {
+      clearInterval(pinTimerId);
+      const { id, actionFn } = pendingProtectedAction;
+      pendingProtectedAction = null;
+      closeModal("modalPinUnlock");
+      $("appRoot").classList.remove("hide");
+      $("lockedBanner").classList.add("hide");
+      actionFn(id);
+    } else {
+      toast("Key incorreta.");
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
+    if (e.key && e.key.toLowerCase() === "p") {
+      $("secretKeyInput").value = customSecretKey;
+      openModal("modalSecretKey");
+    }
+  });
+
+  $("formSecretKey").addEventListener("submit", (e) => {
+    e.preventDefault();
+    customSecretKey = ($("secretKeyInput").value || "").trim();
+    if (customSecretKey) localStorage.setItem("xx_secret_key", customSecretKey);
+    else localStorage.removeItem("xx_secret_key");
+    closeModal("modalSecretKey");
+    toast(T.saved);
+  });
+
+  window.__edit = (id) => runProtectedPostAction(id, (pid) => {
+    const p = postsCache[pid];
+    $("modalPostTitle").textContent = T.editPost; $("postId").value = pid;
+    $("postLogo").value = p.logo || ""; $("postPrice").value = p.price || "";
+    $("postLink").value = p.link || ""; $("postTitle").value = p.title || "";
+    $("postSellerEmail").value = p.sellerEmailReal || p.sellerEmail || "";
+    $("postEditPin").value = p.editPin || "";
+    const list = Array.isArray(p.paymentMethods) && p.paymentMethods.length ? p.paymentMethods : ["Pix", "PayPal", "Gift Card"];
+    $("allowPix").checked = list.includes("Pix");
+    $("allowPaypal").checked = list.includes("PayPal");
+    $("allowGiftCard").checked = list.includes("Gift Card");
+    syncMethodInputs();
+    $("postPixKey").value = p.pixKey || "";
+    $("postPaypalLink").value = p.paypalLink || "";
+    openModal("modalPost");
+  });
+
+  window.__del = (id) => runProtectedPostAction(id, (pid) => {
+    if (db) db.ref("posts/" + pid).remove().then(() => toast(T.deleted)).catch((err) => toast(err.message));
+    else { const all = localDB.getPosts(); delete all[pid]; localDB.setPosts(all); renderPosts(all); }
+  });
+
+  window.__confirmOrder = (id) => {
+    const o = ordersCache[id]; if (!o) return;
+    const real = normMail(o.sellerEmailReal || o.sellerEmail)
