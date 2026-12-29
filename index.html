@@ -16,7 +16,7 @@
 </head>
 <body>
 
-<div class="app">
+<div class="app" id="appRoot">
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo" id="siteLogoBox">
@@ -77,6 +77,14 @@
     <div><span id="supportLabel">Support</span>: <a href="mailto:rodnrodn477@gmail.com">rodnrodn477@gmail.com</a></div>
     <div><span id="accountLabelFooter">Account</span>: <span id="activeIdentityLabel">-</span></div>
   </footer>
+</div>
+
+<div class="locked-banner hide" id="lockedBanner">
+  <h2>Painel ocultado</h2>
+  <p style="margin:8px 0 14px;color:var(--muted);font-size:13px;">
+    O tempo de 8s para colocar a key de 8 dígitos acabou ou a conta não é a dona do item.
+  </p>
+  <button type="button" class="btn btn-primary" id="btnLockedBuy">Ir para Comprar</button>
 </div>
 
 <div class="modal-backdrop" id="modalAccount">
@@ -143,40 +151,46 @@
         <label id="lblPaypalLink">8. PayPal link (optional)</label>
         <input type="text" id="postPaypalLink" placeholder="https://paypal.me/yourname">
       </div>
-      <!-- Escondido por padrão; aperte P para abrir/editar -->
-      <div class="field hide" id="grpOwnerKey">
-        <label for="postOwnerKey">9. Protection Key (optional, 8 digits - press P)</label>
-        <input type="password" id="postOwnerKey" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="12345678">
-        <div class="field-hint">
-          <span>Deixe vazio para não usar key</span>
-          <span id="ownerKeyCounter">0 / 8</span>
-        </div>
+      <div class="field">
+        <label for="postEditPin">9. Key de proteção (8 números, obrigatória para ADM)</label>
+        <input type="password" id="postEditPin" inputmode="numeric" maxlength="8" placeholder="12345678">
       </div>
       <button class="btn btn-primary" type="submit" style="width:100%;" id="btnPublishPost">Publish</button>
     </form>
   </div>
 </div>
 
-<div class="modal-backdrop" id="modalOwnerKeyGuard">
+<div class="modal-backdrop" id="modalPinUnlock">
   <div class="modal">
     <div class="modal-head">
-      <h3>Key de Proteção (8 dígitos)</h3>
-      <button class="icon-btn" data-close="modalOwnerKeyGuard">X</button>
+      <h3>Key de 8 Números</h3>
+      <button class="icon-btn" data-close="modalPinUnlock">X</button>
     </div>
-    <div class="notice-box">
-      Este item tem proteção de 8 dígitos. Digite a key de quem postou para modificar/apagar.
-      Tempo restante: <strong id="keyGuardTimer">8</strong>s. Se não colocar, o painel fecha e abre a opção de <strong>Comprar</strong>.
-    </div>
-    <form id="formOwnerKeyGuard">
+    <form id="formPinUnlock">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+        Digite a key de 8 dígitos para modificar. Tempo: <strong id="pinCountdown" style="color:var(--accent);">8s</strong>
+      </p>
       <div class="field">
-        <label for="ownerKeyGuardInput">Key de 8 números</label>
-        <input type="password" id="ownerKeyGuardInput" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="00000000" required>
-        <div class="field-error hide" id="ownerKeyGuardError"></div>
+        <label for="unlockPinInput">PIN (8 dígitos)</label>
+        <input type="password" id="unlockPinInput" inputmode="numeric" maxlength="8" required placeholder="00000000">
       </div>
-      <div style="display:flex;gap:8px;">
-        <button type="submit" class="btn btn-primary" style="flex:1;">Validar Key</button>
-        <button type="button" class="btn btn-ghost" id="btnGuardBuyNow">Comprar</button>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Confirmar</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop hide" id="modalSecretKey">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Key Oculta (Tecla P)</h3>
+      <button class="icon-btn" data-close="modalSecretKey">X</button>
+    </div>
+    <form id="formSecretKey">
+      <div class="field">
+        <label for="secretKeyInput">Key opcional (se quiser usar)</label>
+        <input type="password" id="secretKeyInput" placeholder="Deixe vazio se não quiser">
       </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Salvar</button>
     </form>
   </div>
 </div>
